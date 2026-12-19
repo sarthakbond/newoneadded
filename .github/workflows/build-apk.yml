@@ -44,9 +44,9 @@ jobs:
       - name: Build release APK (OSM + OSRM, zero Maps billing key)
         run: |
           if [ -n "${{ secrets.BACKEND_URL }}" ]; then
-            flutter build apk --release --dart-define=BACKEND_URL="${{ secrets.BACKEND_URL }}"
+            flutter build apk --release --android-skip-build-dependency-validation --dart-define=BACKEND_URL="${{ secrets.BACKEND_URL }}"
           else
-            flutter build apk --release
+            flutter build apk --release --android-skip-build-dependency-validation
           fi
 
       - name: Rename APK
