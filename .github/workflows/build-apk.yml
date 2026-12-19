@@ -39,10 +39,22 @@ jobs:
       - name: Configure local.properties
         run: echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
 
+      - name: Decode permanent release keystore (for Google Sign-In SHA-1)
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
       - name: Get dependencies
         run: flutter pub get
 
       - name: Build release APK (OSM + OSRM, zero Maps billing key)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -n "${{ secrets.BACKEND_URL }}" ]; then
             flutter build apk --release --dart-define=BACKEND_URL="${{ secrets.BACKEND_URL }}"
