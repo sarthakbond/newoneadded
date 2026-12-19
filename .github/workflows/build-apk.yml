@@ -1,0 +1,68 @@
+name: Build & Release APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Flutter APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Inject google-services.json
+        if: env.HAS_GOOGLE_SERVICES == 'true'
+        env:
+          HAS_GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES_JSON != '' }}
+        run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > android/app/google-services.json
+
+      - name: Configure local.properties
+        run: echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build release APK (OSM + OSRM, zero Maps billing key)
+        run: |
+          if [ -n "${{ secrets.BACKEND_URL }}" ]; then
+            flutter build apk --release --dart-define=BACKEND_URL="${{ secrets.BACKEND_URL }}"
+          else
+            flutter build apk --release
+          fi
+
+      - name: Rename APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/emergency108.apk
+
+      - name: Upload APK as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: emergency108-apk
+          path: build/app/outputs/flutter-apk/emergency108.apk
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: "Release #${{ github.run_number }}"
+          body: |
+            Automated build from commit ${{ github.sha }} (OpenStreetMap + HTTPS OSRM, no Google Maps key required)
+          files: build/app/outputs/flutter-apk/emergency108.apk
