@@ -66,6 +66,54 @@ class _AiFirstAidScreenState extends ConsumerState<AiFirstAidScreen> {
       Icons.local_fire_department_rounded,
       Color(0xFFBF360C),
     ),
+    _EmergencyOption(
+      'stroke',
+      'Suspected stroke (FAST signs)',
+      Icons.psychology_rounded,
+      Color(0xFF4527A0),
+    ),
+    _EmergencyOption(
+      'fracture',
+      'Broken bone / road accident',
+      Icons.personal_injury_rounded,
+      Color(0xFF00695C),
+    ),
+    _EmergencyOption(
+      'asthma',
+      'Breathing difficulty / asthma attack',
+      Icons.masks_rounded,
+      Color(0xFF0277BD),
+    ),
+    _EmergencyOption(
+      'allergic_reaction',
+      'Severe allergic reaction (swelling)',
+      Icons.healing_rounded,
+      Color(0xFFAD1457),
+    ),
+    _EmergencyOption(
+      'snake_bite',
+      'Snake or venomous bite',
+      Icons.bug_report_rounded,
+      Color(0xFF2E7D32),
+    ),
+    _EmergencyOption(
+      'drowning',
+      'Drowning / near-drowning',
+      Icons.waves_rounded,
+      Color(0xFF1565C0),
+    ),
+    _EmergencyOption(
+      'poisoning',
+      'Poisoning / chemical exposure',
+      Icons.science_rounded,
+      Color(0xFF4E342E),
+    ),
+    _EmergencyOption(
+      'heatstroke',
+      'Heatstroke / fainting from heat',
+      Icons.wb_sunny_rounded,
+      Color(0xFFEF6C00),
+    ),
   ];
 
   @override
@@ -134,7 +182,10 @@ class _AiFirstAidScreenState extends ConsumerState<AiFirstAidScreen> {
     await Future.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
 
-    setState(() => _isTyping = false);
+    setState(() {
+      _isTyping = false;
+      _showInput = true; // Re-enable dropdown so user can pick another emergency
+    });
     _addAiMessage(
       _getResponseText(scenarioType),
       gifPath: scenarioType == 'unconscious' ? 'assets/gifs/cpr_instructions.gif' : null,
@@ -597,6 +648,89 @@ class _AiFirstAidScreenState extends ConsumerState<AiFirstAidScreen> {
             "   • DO NOT remove stuck clothing\n"
             "   • Keep the patient warm\n\n"
             "Medical help is coming! 🚨";
+
+      case 'stroke':
+        return "🧠 Suspected Stroke — FAST Check:\n\n"
+            "• F — Face drooping on one side?\n"
+            "• A — Arm weakness when raised?\n"
+            "• S — Speech slurred or confused?\n"
+            "• T — Time to act immediately!\n\n"
+            "1️⃣ Note the exact time symptoms started\n"
+            "2️⃣ Keep them seated or lying on their side\n"
+            "3️⃣ DO NOT give food, water, or aspirin\n"
+            "4️⃣ Keep the airway clear and stay calm\n\n"
+            "You can pick another scenario below if symptoms change. 🚑";
+
+      case 'fracture':
+        return "🦴 Fracture / Road Accident Care:\n\n"
+            "1️⃣ Do NOT move the patient unless in immediate danger\n"
+            "2️⃣ Immobilize the injured limb gently\n"
+            "   • Use a splint or folded cloth\n"
+            "   • Support joints above and below\n"
+            "3️⃣ Control any bleeding with gentle pressure\n"
+            "4️⃣ Apply a cold pack wrapped in cloth for swelling\n"
+            "5️⃣ DO NOT try to straighten the bone\n\n"
+            "Keep them still until paramedics arrive! 🚑";
+
+      case 'asthma':
+        return "🫁 Breathing Difficulty / Asthma Attack:\n\n"
+            "1️⃣ Sit the person upright — do NOT lay them flat\n"
+            "2️⃣ Loosen tight clothing around chest and neck\n"
+            "3️⃣ Help them use their rescue inhaler (1–2 puffs)\n"
+            "4️⃣ Encourage slow, steady breaths\n"
+            "5️⃣ Move away from smoke, dust, or strong fumes\n\n"
+            "If lips turn blue or breathing stops, switch to Unconscious protocol! 🚨";
+
+      case 'allergic_reaction':
+        return "⚠️ Severe Allergic Reaction (Anaphylaxis):\n\n"
+            "1️⃣ Check if they carry an epinephrine auto-injector\n"
+            "   • Help them use it in the outer thigh\n"
+            "2️⃣ Keep them lying down with legs raised\n"
+            "   • If breathing is hard, let them sit up\n"
+            "3️⃣ Loosen tight clothing and remove the trigger\n"
+            "4️⃣ Monitor breathing continuously\n\n"
+            "Ambulance is on the way! Stay with them. 🚑";
+
+      case 'snake_bite':
+        return "🐍 Snake / Venomous Bite Protocol:\n\n"
+            "1️⃣ Keep the person completely calm and still\n"
+            "   • Movement spreads venom faster\n"
+            "2️⃣ Keep the bitten limb BELOW heart level\n"
+            "3️⃣ Remove rings, watches, or tight clothing near the bite\n"
+            "4️⃣ Cover loosely with a clean dry cloth\n"
+            "5️⃣ DO NOT cut the bite, suck venom, or tie a tight tourniquet\n\n"
+            "Try to note the snake's appearance from a safe distance. 🚑";
+
+      case 'drowning':
+        return "🌊 Drowning / Near-Drowning Care:\n\n"
+            "1️⃣ Ensure scene is safe before rescuing\n"
+            "2️⃣ Check responsiveness and breathing immediately\n"
+            "3️⃣ If not breathing normally:\n"
+            "   • Start CPR (30 compressions : 2 breaths)\n"
+            "4️⃣ If breathing:\n"
+            "   • Place in recovery position on their side\n"
+            "   • Replace wet clothes & keep warm\n\n"
+            "Even if they seem okay, medical evaluation is essential! 🚨";
+
+      case 'poisoning':
+        return "☠️ Poisoning / Chemical Exposure:\n\n"
+            "1️⃣ Move to fresh air if inhaled\n"
+            "2️⃣ If skin/eyes affected, rinse with clean water for 15–20 min\n"
+            "3️⃣ Save the container/label to show paramedics\n"
+            "4️⃣ DO NOT induce vomiting unless advised by a doctor\n"
+            "5️⃣ Monitor breathing and alertness\n\n"
+            "Help is rushing to your location! 🚑";
+
+      case 'heatstroke':
+        return "☀️ Heatstroke / Heat Exhaustion:\n\n"
+            "1️⃣ Move to shade or an air-conditioned area immediately\n"
+            "2️⃣ Loosen or remove excess clothing\n"
+            "3️⃣ Cool rapidly:\n"
+            "   • Wet cloths on neck, armpits, and groin\n"
+            "   • Fan continuously\n"
+            "4️⃣ Only give sips of cool water if fully awake\n"
+            "5️⃣ If unconscious or vomiting, turn on their side\n\n"
+            "Stay with them until help arrives! 🚑";
 
       default:
         return "I'm here to help! Can you tell me more:\n\n"
