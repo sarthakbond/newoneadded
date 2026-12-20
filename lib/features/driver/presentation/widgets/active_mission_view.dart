@@ -260,6 +260,7 @@ class _ActiveMissionViewState extends ConsumerState<ActiveMissionView> {
 
     // Determine current navigation destination for the external Maps button
     LatLng? _navDestination;
+    String? hospitalName;
     final emergencyMap = widget.missionData['emergency'] as Map<String, dynamic>?;
     final rawLat = emergencyMap?['latitude'] ?? widget.missionData['latitude'];
     final rawLng = emergencyMap?['longitude'] ?? widget.missionData['longitude'];
@@ -279,6 +280,7 @@ class _ActiveMissionViewState extends ConsumerState<ActiveMissionView> {
             assignmentEntity?['destinationHospital'] as Map<String, dynamic>?;
       }
       if (hospitalMap != null) {
+        hospitalName = hospitalMap['name']?.toString();
         final hLat = hospitalMap['latitude'];
         final hLng = hospitalMap['longitude'];
         if (hLat != null && hLng != null) {
