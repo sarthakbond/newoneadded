@@ -325,173 +325,207 @@ class _ActiveMissionViewState extends ConsumerState<ActiveMissionView> {
           right: 0,
           bottom: 0,
           child: Container(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(30),
-                topRight: Radius.circular(30),
+                topLeft: Radius.circular(24),
+                topRight: Radius.circular(24),
               ),
+              border: Border(top: BorderSide(color: Colors.grey.shade200, width: 1)),
               boxShadow: [
-                 BoxShadow(
-                   color: Colors.black.withOpacity(0.2),
-                   blurRadius: 20,
-                   spreadRadius: 5,
-                   offset: const Offset(0, -5),
-                 )
+                BoxShadow(
+                  color: const Color(0xFF0F172A).withOpacity(0.14),
+                  blurRadius: 18,
+                  offset: const Offset(0, -4),
+                )
               ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Handle
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 14),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                ),
                 // Header
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      "Active Mission",
-                      style: GoogleFonts.poppins(
-                         fontSize: 20,
-                         fontWeight: FontWeight.bold,
+                      status == 'TO_HOSPITAL' ? 'Heading to Hospital' : 'Active Mission',
+                      style: GoogleFonts.ibmPlexSans(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF0F172A),
+                        letterSpacing: -0.3,
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.amber.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.amber),
+                        color: const Color(0xFFFEF3C7),
+                        borderRadius: BorderRadius.circular(99),
+                        border: Border.all(color: const Color(0xFFFCD34D)),
                       ),
                       child: Text(
-                        status,
-                        style: GoogleFonts.inter(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.amber[800],
+                        status.replaceAll('_', ' '),
+                        style: GoogleFonts.ibmPlexSans(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF92400E),
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 _buildStepProgress(stepIdx),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
-                // Patient Info
-                Row(
-                  children: [
-                    const CircleAvatar(
-                      radius: 24,
-                      backgroundColor: Color(0xFFFFEBEE),
-                      child: Icon(Icons.person_rounded, color: Color(0xFFD32F2F), size: 26),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            (emergencyMap?['patientName'] ?? 'Patient').toString(),
-                            style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 16),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Builder(builder: (context) {
-                            // Real-time distance from driver to current destination
-                            final pos = widget.currentDriverPosition;
-                            String distText = 'Locating…';
-                            if (pos != null) {
-                              final dest = _navDestination;
-                              if (dest != null) {
-                                final metres = _metersApart(
-                                  LatLng(pos.latitude, pos.longitude),
-                                  dest,
-                                );
-                                if (metres < 1000) {
-                                  distText = '${metres.round()} m away';
-                                } else {
-                                  distText = '${(metres / 1000).toStringAsFixed(1)} km away';
+                // Patient / Destination Info
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 21,
+                        backgroundColor: status == 'TO_HOSPITAL'
+                            ? const Color(0xFFDBEAFE)
+                            : const Color(0xFFFFE4E6),
+                        child: Icon(
+                          status == 'TO_HOSPITAL'
+                              ? Icons.local_hospital_rounded
+                              : Icons.person_rounded,
+                          color: status == 'TO_HOSPITAL'
+                              ? const Color(0xFF1D4ED8)
+                              : const Color(0xFFBE123C),
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              status == 'TO_HOSPITAL'
+                                  ? (hospitalName ?? 'Destination Hospital')
+                                  : (emergencyMap?['patientName'] ?? 'Patient').toString(),
+                              style: GoogleFonts.ibmPlexSans(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                                color: const Color(0xFF0F172A),
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Builder(builder: (context) {
+                              final pos = widget.currentDriverPosition;
+                              String distText = 'Locating…';
+                              if (pos != null) {
+                                final dest = _navDestination;
+                                if (dest != null) {
+                                  final metres = _metersApart(
+                                    LatLng(pos.latitude, pos.longitude),
+                                    dest,
+                                  );
+                                  distText = metres < 1000
+                                      ? '${metres.round()} m away'
+                                      : '${(metres / 1000).toStringAsFixed(1)} km away';
                                 }
                               }
-                            }
-                            return Text(
-                              distText,
-                              style: GoogleFonts.inter(color: Colors.grey[600], fontSize: 13),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    // Call patient button
-                    Builder(builder: (context) {
-                      final phone = emergencyMap?['patientPhone']?.toString();
-                      if (phone == null) return const SizedBox.shrink();
-                      return GestureDetector(
-                        onTap: () async {
-                          final uri = Uri(scheme: 'tel', path: phone);
-                          if (await canLaunchUrl(uri)) await launchUrl(uri);
-                        },
-                        child: Container(
-                          width: 42,
-                          height: 42,
-                          margin: const EdgeInsets.only(right: 8),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF4CAF50), Color(0xFF2E7D32)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.green.withOpacity(0.3),
-                                blurRadius: 10,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(Icons.call_rounded, color: Colors.white, size: 20),
+                              return Text(
+                                distText,
+                                style: GoogleFonts.ibmPlexSans(
+                                  color: const Color(0xFF475569),
+                                  fontSize: 13,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                ),
+                              );
+                            }),
+                          ],
                         ),
-                      );
-                    }),
-                    // Navigation Button — opens Google Maps to current destination
-                    CircleAvatar(
-                      backgroundColor: Colors.blue,
-                      child: IconButton(
-                        icon: const Icon(Icons.navigation, color: Colors.white),
-                        onPressed: _navDestination == null ? null : () async {
-                          // Safe: ternary above guarantees non-null here
+                      ),
+                      Builder(builder: (context) {
+                        final phone = emergencyMap?['patientPhone']?.toString();
+                        if (phone == null) return const SizedBox.shrink();
+                        return IconButton.filledTonal(
+                          style: IconButton.styleFrom(
+                            backgroundColor: const Color(0xFFDCFCE7),
+                            foregroundColor: const Color(0xFF15803D),
+                          ),
+                          icon: const Icon(Icons.call_rounded, size: 20),
+                          tooltip: 'Call patient',
+                          onPressed: () async {
+                            final uri = Uri(scheme: 'tel', path: phone);
+                            if (await canLaunchUrl(uri)) await launchUrl(uri);
+                          },
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                // Navigate in Google Maps button (native turn-by-turn with web fallback)
+                OutlinedButton.icon(
+                  onPressed: _navDestination == null
+                      ? null
+                      : () async {
                           final dest = _navDestination!;
                           final lat = dest.latitude;
                           final lng = dest.longitude;
-                          // Try Google Maps native app first, fall back to browser
-                          final nativeUri = Uri.parse(
-                              'google.navigation:q=$lat,$lng&mode=d');
+                          final nativeUri = Uri.parse('google.navigation:q=$lat,$lng&mode=d');
                           final webUri = Uri.parse(
                               'https://www.google.com/maps/dir/?api=1&destination=$lat,$lng&travelmode=driving');
                           if (await canLaunchUrl(nativeUri)) {
                             await launchUrl(nativeUri);
                           } else {
-                            await launchUrl(webUri,
-                                mode: LaunchMode.externalApplication);
+                            await launchUrl(webUri, mode: LaunchMode.externalApplication);
                           }
                         },
-                      ),
+                  icon: const Icon(Icons.directions_rounded, size: 20),
+                  label: Text(
+                    'Navigate in Google Maps',
+                    style: GoogleFonts.ibmPlexSans(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
                     ),
-                  ],
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF0369A1),
+                    side: const BorderSide(color: Color(0xFF0284C7), width: 1.5),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
                 ),
-                
-                const SizedBox(height: 30),
-                
-                // Primary Action Button
+
+                const SizedBox(height: 10),
+
+                // Primary Mission Status Action
                 ElevatedButton(
                   onPressed: widget.isLoading || status == 'COMPLETED' ? null : widget.onStatusUpdate,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: nextActionColor,
-                    disabledBackgroundColor: nextActionColor.withOpacity(0.6),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                    elevation: 5,
+                    backgroundColor: const Color(0xFF0F172A),
+                    disabledBackgroundColor: const Color(0xFF94A3B8),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    elevation: 0,
                   ),
                   child: widget.isLoading
                       ? const SizedBox(
@@ -504,15 +538,13 @@ class _ActiveMissionViewState extends ConsumerState<ActiveMissionView> {
                         )
                       : Text(
                           nextActionText,
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.ibmPlexSans(
                             fontWeight: FontWeight.w600,
-                            fontSize: 16,
+                            fontSize: 15,
                             color: Colors.white,
                           ),
                         ),
                 ),
-                
-                // Cancel removed — driver must complete the mission once accepted
               ],
             ),
           ),
