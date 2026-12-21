@@ -107,8 +107,7 @@ class _DriverDashboardViewState extends State<DriverDashboardView> {
           ),
           children: [
             TileLayer(
-              urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-              subdomains: const ['a', 'b', 'c', 'd'],
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
               userAgentPackageName: 'com.emergency.emergency108_app',
             ),
             MarkerLayer(markers: driverMarkers),
