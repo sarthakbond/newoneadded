@@ -49,3 +49,8 @@ app.*.map.json
 android/local.properties
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
+
+# Build logs
+flutter_build_log.txt
+android/gradle_error.txt
+android/gradle_output.txt

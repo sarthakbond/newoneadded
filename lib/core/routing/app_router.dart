@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../network/api_client.dart';
 import '../../features/onboarding/presentation/screens/intro_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
@@ -10,7 +11,7 @@ import '../../features/splash/presentation/screens/splash_screen.dart';
 import '../../features/location/presentation/screens/location_permission_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: '/splash',
     routes: [
       GoRoute(
@@ -53,4 +54,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  onUnauthorizedRedirect = () => router.go('/login');
+  return router;
 });

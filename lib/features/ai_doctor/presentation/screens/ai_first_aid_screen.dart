@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_phone_direct_caller/flutter_phone_direct_caller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../emergency/data/emergency_repository.dart';
 
 // ─── Data class for dropdown options ───────────────────────────────────────────
@@ -120,9 +122,9 @@ class _AiFirstAidScreenState extends ConsumerState<AiFirstAidScreen> {
   void initState() {
     super.initState();
     _addAiMessage(
-      "👋 Hello! I'm your AI First Aid Assistant.\n\n"
-      "I'll guide you step by step through the emergency. "
-      "Please select what's happening using the dropdown below.",
+      "Welcome to the First Aid Guide.\n\n"
+      "Select an emergency below for quick, step-by-step first-aid instructions "
+      "while the ambulance is on the way. You can switch scenarios anytime.",
     );
   }
 
@@ -179,7 +181,6 @@ class _AiFirstAidScreenState extends ConsumerState<AiFirstAidScreen> {
       }
     }
 
-    await Future.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
 
     setState(() {
@@ -201,6 +202,17 @@ class _AiFirstAidScreenState extends ConsumerState<AiFirstAidScreen> {
 
   // ─── Build ────────────────────────────────────────────────────────────────────
 
+  Future<void> _call108() async {
+    try {
+      await FlutterPhoneDirectCaller.callNumber('108');
+    } catch (_) {
+      final uri = Uri(scheme: 'tel', path: '108');
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -208,6 +220,42 @@ class _AiFirstAidScreenState extends ConsumerState<AiFirstAidScreen> {
       appBar: _buildAppBar(),
       body: Column(
         children: [
+          // Persistent honesty & safety banner with 1-tap Call 108
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            color: const Color(0xFFFEF2F2),
+            child: Row(
+              children: [
+                const Icon(Icons.info_outline_rounded, color: Color(0xFFB91C1C), size: 18),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'General first-aid guidance only — not medical advice.',
+                    style: TextStyle(
+                      color: Color(0xFF7F1D1D),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  onPressed: _call108,
+                  icon: const Icon(Icons.call_rounded, size: 14),
+                  label: const Text('Call 108', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  style: TextButton.styleFrom(
+                    backgroundColor: const Color(0xFFDC2626),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                ),
+              ],
+            ),
+          ),
           Expanded(child: _buildChatList()),
           if (_isTyping) _buildTypingIndicator(),
           if (_showInput) _buildInputArea(),
@@ -244,7 +292,7 @@ class _AiFirstAidScreenState extends ConsumerState<AiFirstAidScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'AI First Aid Assistant',
+                'First Aid Guide',
                 style: TextStyle(
                   color: Color(0xFF1A1A1A),
                   fontSize: 15,
@@ -258,7 +306,7 @@ class _AiFirstAidScreenState extends ConsumerState<AiFirstAidScreen> {
                   Icon(Icons.circle, color: Color(0xFF4CAF50), size: 8),
                   SizedBox(width: 5),
                   Text(
-                    'Always available · 24/7',
+                    '14 scenarios · Rule-based reference',
                     style: TextStyle(color: Color(0xFF888888), fontSize: 12),
                   ),
                 ],

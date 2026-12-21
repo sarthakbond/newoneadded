@@ -67,7 +67,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     if (kDebugMode) {
       debugPrint('==========================================');
       debugPrint('SPLASH DEBUG:');
-      debugPrint('Token: $token');
+      debugPrint('Token present: ${token != null && token.isNotEmpty}');
       debugPrint('Raw Role: ${prefs.getString("user_role")}');
       debugPrint('Normalized Role: $roleString');
       debugPrint('Profile Complete: $isProfileComplete');
